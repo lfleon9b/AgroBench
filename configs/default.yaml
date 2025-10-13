@@ -1,0 +1,14 @@
+dataset: "risashinoda/AgroBench"   # HF dataset
+split: "train"                      
+image_column: "image"
+question_column: "question"
+options_column: "options"
+answer_column: "answer"
+id_column: "id"
+category_column: "category"
+
+output_dir: "outputs"
+pred_filename: "predictions.jsonl"
+
+batch_size: 1         
+max_items: null         

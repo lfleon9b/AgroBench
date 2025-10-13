@@ -1,0 +1,7 @@
+model_name: "cogvlm2"
+
+cogvlm2:
+  model: "THUDM/cogvlm2-llama3-chat-19B"
+  max_new_tokens: 64
+  pad_token_id: 128002
+  dtype_auto: true

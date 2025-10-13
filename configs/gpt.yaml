@@ -1,0 +1,6 @@
+model_name: "gpt"       # registry Key
+openai:
+  model: "gpt-4o"       # Model Name
+  temperature: 0.0
+  max_tokens: 128
+  image_detail: "low"

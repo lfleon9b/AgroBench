@@ -1,0 +1,16 @@
+# For environment variables (.env)
+python-dotenv>=1.0.1
+
+# OpenAI GPT
+openai>=1.43.0
+
+# Data handling & evaluation
+datasets>=3.1.0
+tqdm>=4.66.6
+pyyaml>=6.0.2
+
+# Image (PIL)
+pillow>=10.4.0
+
+# Google Gemini (NEW SDK)
+google-genai>=0.1.0
