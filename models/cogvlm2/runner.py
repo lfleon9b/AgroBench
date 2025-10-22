@@ -65,40 +65,45 @@ class CogVLM2Runner(BaseRunner):
         - Returns:
             response (str)
         """
-        query = self._build_query(question, options)
+        try:
+            query = self._build_query(question, options)
 
-        # Build model inputs (CogVLM2 helper). We always pass an image in our eval loop.
-        input_by_model = self.model.build_conversation_input_ids(
-            self.tokenizer,
-            query=query,
-            history=[],
-            images=[pil_image],
-            template_version="chat"
-        )
+            # Build model inputs (CogVLM2 helper). We always pass an image in our eval loop.
+            input_by_model = self.model.build_conversation_input_ids(
+                self.tokenizer,
+                query=query,
+                history=[],
+                images=[pil_image],
+                template_version="chat"
+            )
 
-        inputs = {
-            "input_ids":       input_by_model["input_ids"].unsqueeze(0).to(self.device),
-            "token_type_ids":  input_by_model["token_type_ids"].unsqueeze(0).to(self.device),
-            "attention_mask":  input_by_model["attention_mask"].unsqueeze(0).to(self.device),
-            "images":          [[input_by_model["images"][0].to(self.device).to(self.torch_dtype)]],
-        }
+            inputs = {
+                "input_ids":       input_by_model["input_ids"].unsqueeze(0).to(self.device),
+                "token_type_ids":  input_by_model["token_type_ids"].unsqueeze(0).to(self.device),
+                "attention_mask":  input_by_model["attention_mask"].unsqueeze(0).to(self.device),
+                "images":          [[input_by_model["images"][0].to(self.device).to(self.torch_dtype)]],
+            }
 
-        gen_kwargs = {
-            "max_new_tokens": self.max_new_tokens,
-            "pad_token_id":   self.pad_token_id,
-        }
+            gen_kwargs = {
+                "max_new_tokens": self.max_new_tokens,
+                "pad_token_id":   self.pad_token_id,
+            }
 
-        with torch.no_grad():
-            outputs = self.model.generate(**inputs, **gen_kwargs)
-            # Slice off the prompt tokens
-            gen_only = outputs[:, inputs["input_ids"].shape[1]:]
-            text = self.tokenizer.decode(gen_only[0], skip_special_tokens=True)
+            with torch.no_grad():
+                outputs = self.model.generate(**inputs, **gen_kwargs)
+                # Slice off the prompt tokens
+                gen_only = outputs[:, inputs["input_ids"].shape[1]:]
+                text = self.tokenizer.decode(gen_only[0], skip_special_tokens=True)
 
-        # Cleanup per-call buffers (defensive)
-        del inputs, outputs, input_by_model
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        gc.collect()
+            # Cleanup per-call buffers (defensive)
+            del inputs, outputs, input_by_model
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            gc.collect()
 
-        # The framework will convert this text -> letter (A–E)
-        return text.strip()
+            # The framework will convert this text -> letter (A–E)
+            result = text.strip()
+            return result if result else "[Error] Empty response"
+        
+        except Exception as e:
+            return f"[Error] {e}"
